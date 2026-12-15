@@ -1,33 +1,25 @@
 import './App.css'
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router'
 import { Homepage } from './pages/Homepage'
-import FullPricePage from './pages/DetailedProductsPage'
+import { ContactPage } from './pages/ContactPage'
 import MainHeader from './components/layout/MainHeader'
 import MainFooter from './components/layout/MainFooter'
-import { ThemeProvider } from './context/ThemeContext'
-import { ThemeInit } from '../.flowbite-react/init';
-import Blog from './pages/Blog'
-import BlogArticles from './pages/BlogArticles'
 
 function App() {
-
   return (
-    <ThemeProvider>
-      <ThemeInit />
-      <Router>
+    <Router>
+      <div className="flex min-h-screen flex-col bg-bone font-body text-ink">
         <MainHeader />
-        <div className="text-gray-900 dark:text-white">
+        <main className="flex-1">
           <Routes>
             <Route path="/" element={<Homepage />} />
-            {/* <Route path="/detailed-products" element={<FullPricePage />} /> */}
-            <Route path="/blog" element={<BlogArticles />} />
-            <Route path="/blog/:articleId" element={<Blog />} />
-            <Route path="*" element={<Navigate to="/" />} />
+            <Route path="/contacto" element={<ContactPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </div>
+        </main>
         <MainFooter />
-      </Router>
-    </ThemeProvider>
+      </div>
+    </Router>
   )
 }
 

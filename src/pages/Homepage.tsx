@@ -1,32 +1,93 @@
-import EmeraldBackground from "../components/EmeraldBackground";
-import CallToAction from "./home_sections/CallToAction";
-import ContactForm from "./home_sections/ContactForm";
-import FaQ from "./home_sections/FaQ";
-import FeatureSection from "./home_sections/FeatureSection";
-import Hero from "./home_sections/Hero";
-import MyServices from "./home_sections/MyServices";
-import Pricing from "./home_sections/Pricing";
-import StartingSteps from "./home_sections/StartingSteps";
+import { useEffect, useState } from "react"
+import { Link, useLocation } from "react-router"
+import { primaryActionClass, secondaryActionClass } from "../components/ui/buttonStyles"
+import { services } from "../data/services"
 
 export function Homepage() {
+  const { hash } = useLocation()
+  const [activeId, setActiveId] = useState(services[0].id)
+  const active = services.find((service) => service.id === activeId) ?? services[0]
+
+  useEffect(() => {
+    if (hash !== "#servicios") return
+    document.getElementById("servicios")?.scrollIntoView()
+  }, [hash])
+
   return (
     <>
-      <Hero />
-      <MyServices />
+      <section className="px-5 pt-20 pb-16 sm:px-8 sm:pt-28 sm:pb-24">
+        <div className="mx-auto max-w-6xl">
+          <h1 className="max-w-4xl font-display text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+            Software a medida para PyMEs
+          </h1>
+          <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink/80 sm:text-2xl">
+            Diseñamos y construimos herramientas para vender, organizar y automatizar el trabajo.
+          </p>
+          <div className="mt-10 flex flex-wrap gap-4">
+            <Link to="/contacto" className={primaryActionClass}>
+              Escribinos
+            </Link>
+            <Link to="/#servicios" className={secondaryActionClass}>
+              Ver servicios
+            </Link>
+          </div>
+        </div>
+      </section>
 
-      <EmeraldBackground className="bg-transparent">
-        <StartingSteps />
-      </EmeraldBackground>
+      <section id="servicios" className="scroll-mt-28 px-5 pb-8 sm:px-8">
+        <div className="mx-auto grid max-w-6xl gap-10 border-t border-line pt-16 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <div className="flex flex-col" role="group" aria-label="Servicios">
+              {services.map((service) => {
+                const selected = service.id === active.id
+                return (
+                  <button
+                    key={service.id}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-controls="service-detail"
+                    onClick={() => setActiveId(service.id)}
+                    className={`w-full cursor-pointer border-l-2 py-3 pl-4 text-left font-display text-3xl font-semibold leading-tight md:text-4xl ${
+                      selected
+                        ? "border-accent text-accent"
+                        : "border-transparent text-ink hover:opacity-60"
+                    }`}
+                  >
+                    {service.name}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <div id="service-detail" aria-live="polite" className="lg:col-span-7 lg:pt-3">
+            <div key={active.id} className="service-in">
+              <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+                {active.result}
+              </h2>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/80 sm:text-xl">
+                {active.build}
+              </p>
+              <Link
+                to={`/contacto?servicio=${active.id}`}
+                className={`${primaryActionClass} mt-10`}
+              >
+                Consultar por {active.name}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <FeatureSection />
-      <FaQ />
-      
-      <EmeraldBackground className="bg-transparent">
-        <Pricing />
-      </EmeraldBackground>
-
-      <CallToAction />
-      <ContactForm />
+      <section className="px-5 pt-16 pb-24 sm:px-8 sm:pt-20 sm:pb-32">
+        <div className="mx-auto max-w-6xl border-t border-line pt-16">
+          <p className="max-w-3xl font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+            ¿No sabés por dónde empezar? Escribinos y lo vemos con una duda concreta.
+          </p>
+          <Link to="/contacto" className={`${primaryActionClass} mt-10`}>
+            Escribinos
+          </Link>
+        </div>
+      </section>
     </>
   )
 }
