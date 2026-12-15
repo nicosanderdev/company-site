@@ -32,21 +32,28 @@ export function Homepage() {
   return (
     <>
       <section className="px-5 pt-20 pb-16 sm:px-8 sm:pt-28 sm:pb-24">
-        <div className="mx-auto max-w-6xl">
-          <h1 className="max-w-4xl font-display text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-            Software a medida para PyMEs
-          </h1>
-          <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink/80 sm:text-2xl">
-            Diseñamos y construimos herramientas para vender, organizar y automatizar el trabajo.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Link to="/contacto" className={primaryActionClass}>
-              Escribinos
-            </Link>
-            <Link to="/#servicios" className={secondaryActionClass}>
-              Ver servicios
-            </Link>
+        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-7">
+            <h1 className="max-w-4xl font-display text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+              Software a medida para PyMEs
+            </h1>
+            <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink/80 sm:text-2xl">
+              Diseñamos y construimos herramientas para vender, organizar y automatizar el trabajo.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-4">
+              <Link to="/contacto" className={primaryActionClass}>
+                Escribinos
+              </Link>
+              <Link to="/#servicios" className={secondaryActionClass}>
+                Ver servicios
+              </Link>
+            </div>
           </div>
+          <img
+            src="/portatil-descarga.png"
+            alt="Computadora portátil dibujada a línea"
+            className="w-full max-w-sm justify-self-center lg:col-span-5 lg:max-w-none"
+          />
         </div>
       </section>
 
