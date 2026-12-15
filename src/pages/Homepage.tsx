@@ -2,6 +2,22 @@ import { useEffect, useState } from "react"
 import { Link, useLocation } from "react-router"
 import { primaryActionClass, secondaryActionClass } from "../components/ui/buttonStyles"
 import { services } from "../data/services"
+import { technologies, type Technology } from "../data/technologies"
+
+function TechnologyList({ technologies: items, hidden = false }: { technologies: Technology[]; hidden?: boolean }) {
+  return (
+    <ul className={hidden ? "tech-marquee-set tech-marquee-clone" : "tech-marquee-set"} aria-hidden={hidden || undefined}>
+      {items.map((technology) => (
+        <li key={technology.icon.slug} className="flex items-center gap-3 whitespace-nowrap text-ink transition-colors hover:text-accent">
+          <svg viewBox="0 0 24 24" className="size-7 shrink-0" aria-hidden="true">
+            <path fill="currentColor" d={technology.icon.path} />
+          </svg>
+          <span className="font-display text-lg font-semibold">{technology.name}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 export function Homepage() {
   const { hash } = useLocation()
@@ -73,6 +89,20 @@ export function Homepage() {
               >
                 Consultar por {active.name}
               </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="tecnologias-heading" className="px-5 pt-16 sm:px-8">
+        <div className="mx-auto max-w-6xl border-t border-line pt-16">
+          <h2 id="tecnologias-heading" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            Tecnologías con las que trabajamos
+          </h2>
+          <div className="tech-marquee mt-8">
+            <div className="tech-marquee-track">
+              <TechnologyList technologies={technologies} />
+              <TechnologyList technologies={technologies} hidden />
             </div>
           </div>
         </div>

@@ -53,8 +53,56 @@ body {
     animation: service-in 180ms ease;
 }
 
+.tech-marquee {
+    overflow: hidden;
+}
+
+.tech-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: tech-marquee 40s linear infinite;
+}
+
+.tech-marquee-set {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 3rem;
+    padding-right: 3rem;
+}
+
+@keyframes tech-marquee {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .service-in {
         animation: none;
+    }
+
+    .tech-marquee {
+        overflow: visible;
+    }
+
+    .tech-marquee-track {
+        display: block;
+        width: auto;
+        animation: none;
+    }
+
+    .tech-marquee-set {
+        flex-wrap: wrap;
+        width: 100%;
+        row-gap: 1.25rem;
+        padding-right: 0;
+    }
+
+    .tech-marquee-clone {
+        display: none;
     }
 }
