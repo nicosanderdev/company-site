@@ -1,10 +1,14 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useSearchParams } from "react-router"
 import { primaryActionClass } from "../components/ui/buttonStyles"
+import { CONTACT_HONEYPOT, CONTACT_LIMITS } from "../data/contact"
 import { serviceFromParam, services } from "../data/services"
+import { submitContact } from "../services/contactApi"
 
 const fieldClass =
   "mt-2 w-full border border-line bg-white px-3 py-3 text-base text-ink outline-none focus:border-accent"
+
+type SubmitStatus = "idle" | "submitting" | "success" | "error"
 
 export function ContactPage() {
   const [params] = useSearchParams()
@@ -13,17 +17,49 @@ export function ContactPage() {
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState("")
   const [serviceId, setServiceId] = useState(() => serviceFromParam(servicioParam)?.id ?? "")
-  const [submitted, setSubmitted] = useState(false)
+  const [honeypot, setHoneypot] = useState("")
+  const [status, setStatus] = useState<SubmitStatus>("idle")
+  const identifierRef = useRef<string | null>(null)
+  const lastPayloadRef = useRef("")
 
   useEffect(() => {
     const match = serviceFromParam(servicioParam)
     setServiceId(match?.id ?? "")
   }, [servicioParam])
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setSubmitted(true)
+    if (status === "submitting") return
+
+    const payloadKey = JSON.stringify({ name, email, serviceId, message })
+    if (!identifierRef.current || lastPayloadRef.current !== payloadKey) {
+      identifierRef.current = crypto.randomUUID()
+      lastPayloadRef.current = payloadKey
+    }
+
+    setStatus("submitting")
+    try {
+      await submitContact({
+        identificador: identifierRef.current,
+        nombre: name,
+        email,
+        servicioId: serviceId,
+        mensaje: message,
+        [CONTACT_HONEYPOT]: honeypot,
+      })
+      setStatus("success")
+      setName("")
+      setEmail("")
+      setMessage("")
+      setHoneypot("")
+      identifierRef.current = null
+      lastPayloadRef.current = ""
+    } catch {
+      setStatus("error")
+    }
   }
+
+  const isSubmitting = status === "submitting"
 
   return (
     <section className="px-5 py-20 sm:px-8 sm:py-28">
@@ -36,6 +72,18 @@ export function ContactPage() {
         </p>
 
         <form onSubmit={handleSubmit} className="mt-12 space-y-6">
+          <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+            <label htmlFor={CONTACT_HONEYPOT}>Sitio web</label>
+            <input
+              id={CONTACT_HONEYPOT}
+              name={CONTACT_HONEYPOT}
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(event) => setHoneypot(event.target.value)}
+            />
+          </div>
           <div>
             <label htmlFor="name" className="text-sm font-medium">
               Nombre
@@ -46,9 +94,11 @@ export function ContactPage() {
               type="text"
               autoComplete="name"
               required
+              maxLength={CONTACT_LIMITS.nombre}
               value={name}
               onChange={(event) => setName(event.target.value)}
               className={fieldClass}
+              disabled={isSubmitting}
             />
           </div>
           <div>
@@ -61,9 +111,11 @@ export function ContactPage() {
               type="email"
               autoComplete="email"
               required
+              maxLength={CONTACT_LIMITS.email}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               className={fieldClass}
+              disabled={isSubmitting}
             />
           </div>
           <div>
@@ -77,6 +129,7 @@ export function ContactPage() {
               value={serviceId}
               onChange={(event) => setServiceId(event.target.value)}
               className={fieldClass}
+              disabled={isSubmitting}
             >
               <option value="">Elegí un servicio</option>
               {services.map((service) => (
@@ -95,20 +148,28 @@ export function ContactPage() {
               name="message"
               required
               rows={6}
+              maxLength={CONTACT_LIMITS.mensaje}
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               className={fieldClass}
+              disabled={isSubmitting}
             />
           </div>
 
-          {submitted && (
+          {status === "success" && (
             <p role="status" className="border border-line bg-white px-4 py-3 text-base leading-relaxed">
-              Tus datos quedaron en esta pantalla. El mensaje todavía no se envía.
+              Recibimos tu mensaje. Te vamos a contactar pronto.
             </p>
           )}
 
-          <button type="submit" className={primaryActionClass}>
-            Enviar
+          {status === "error" && (
+            <p role="alert" className="border border-line bg-white px-4 py-3 text-base leading-relaxed">
+              No pudimos enviar el mensaje. Probá de nuevo.
+            </p>
+          )}
+
+          <button type="submit" className={primaryActionClass} disabled={isSubmitting}>
+            {isSubmitting ? "Enviando..." : "Enviar"}
           </button>
         </form>
       </div>
